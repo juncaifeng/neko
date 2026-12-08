@@ -17,6 +17,8 @@ COPY --from=build /app/dist ./dist
 COPY publisher/package.json ./
 COPY publisher/docker-entrypoint.sh /app/docker-entrypoint.sh
 # 安装 Playwright Chromium 及系统依赖(独立浏览器, 与 neko 无关)
+# cdn.playwright.dev 在公司网络不可达, 走 npmmirror 镜像
+ENV PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/playwright
 RUN npx playwright install --with-deps chromium && chmod +x /app/docker-entrypoint.sh
 EXPOSE 8000
 CMD ["node", "dist/index.js"]
