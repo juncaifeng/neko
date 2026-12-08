@@ -13,6 +13,8 @@ on:
 jobs:
   mirror:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # create/upload release assets
     steps:
       - name: Export image as OCI layout and upload to Release
         env:
