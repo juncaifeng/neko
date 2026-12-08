@@ -12,3 +12,8 @@ ARG BASE_IMAGE=registry.cn-shanghai.aliyuncs.com/big_star/neko-chromium:latest
 FROM ${BASE_IMAGE}
 
 COPY deploy/images/chromium-cdp/supervisord.conf /etc/neko/supervisord/chromium.conf
+
+# 部分 base 镜像未包含 chromium-unlock(清理持久化 profile 的 SingletonLock),
+# 显式补入, 保证容器重建后浏览器可启动
+COPY runtime/chromium-unlock /usr/bin/chromium-unlock
+RUN chmod +x /usr/bin/chromium-unlock
