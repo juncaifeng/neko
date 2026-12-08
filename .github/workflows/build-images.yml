@@ -20,7 +20,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    if: ${{ inputs.image == null || inputs.image == 'all' || inputs.image == matrix.name }}
     permissions:
       contents: read
       packages: write # push to GHCR
