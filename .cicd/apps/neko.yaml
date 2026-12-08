@@ -10,7 +10,7 @@ spec:
     branch: main
     dockerfile: deploy/images/chromium-cdp/Dockerfile
     # 构建 context 为仓库根目录
-  image: registry.cn-shanghai.aliyuncs.com/big_star/neko-chromium-cdp:0.1.1
+  image: registry.cn-shanghai.aliyuncs.com/big_star/neko-chromium-cdp:0.1.2
   k8s:
     namespace: neko
     replicas: 1 # render-values 确认模板渲染为 Recreate, RWO PVC 安全

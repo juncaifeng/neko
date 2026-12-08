@@ -11,6 +11,9 @@
 ARG BASE_IMAGE=registry.cn-shanghai.aliyuncs.com/big_star/neko-chromium:latest
 FROM ${BASE_IMAGE}
 
+# socat: expose localhost-only CDP to the pod network (publisher connects to :9222)
+RUN set -eux; apt-get update; apt-get install -y --no-install-recommends socat; rm -rf /var/lib/apt/lists/*
+
 COPY deploy/images/chromium-cdp/supervisord.conf /etc/neko/supervisord/chromium.conf
 
 # 部分 base 镜像未包含 chromium-unlock(清理持久化 profile 的 SingletonLock),
