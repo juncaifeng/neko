@@ -1,28 +1,30 @@
 name: mirror-neko-image
-# 备用方案: 当公司 CI 无法访问 ghcr.io 时, 用 GitHub Actions 中转镜像到阿里云 ACR。
-# 手动触发: Actions -> mirror-neko-image -> Run workflow
+# 镜像中转: ghcr -> OCI layout tar -> GitHub Release。
+# 之后在本机/内网下载并用 registry-copy 脚本推送到 ACR(见 deploy/README.md)。
 on:
   workflow_dispatch:
     inputs:
       image:
         description: 'source image (ghcr)'
         default: 'ghcr.io/m1k1o/neko/chromium:latest'
-      target:
-        description: 'target image (ACR)'
-        default: 'registry.cn-shanghai.aliyuncs.com/big_star/neko-chromium:latest'
+      release_tag:
+        description: 'release tag used to store the OCI tarball'
+        default: 'mirror'
 jobs:
   mirror:
     runs-on: ubuntu-latest
     steps:
-      - name: Pull from GHCR and push to ACR
+      - name: Export image as OCI layout and upload to Release
         env:
-          ACR_USERNAME: ${{ secrets.ACR_USERNAME }}
-          ACR_PASSWORD: ${{ secrets.ACR_PASSWORD }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SRC: ${{ inputs.image }}
-          DST: ${{ inputs.target }}
+          REL: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
-          docker login registry.cn-shanghai.aliyuncs.com -u "$ACR_USERNAME" -p "$ACR_PASSWORD"
-          docker pull "$SRC"
-          docker tag "$SRC" "$DST"
-          docker push "$DST"
+          sudo apt-get update -qq && sudo apt-get install -y -qq skopeo
+          rm -rf /tmp/neko-oci
+          skopeo copy --retry-times 3 "docker://${SRC}" "oci:/tmp/neko-oci:latest"
+          tar -czf /tmp/neko-oci.tar.gz -C /tmp neko-oci
+          ls -lh /tmp/neko-oci.tar.gz
+          gh release create "$REL" --title "image mirror" --notes "OCI layout tarball" --repo juncaifeng/neko || true
+          gh release upload "$REL" /tmp/neko-oci.tar.gz --clobber --repo juncaifeng/neko
