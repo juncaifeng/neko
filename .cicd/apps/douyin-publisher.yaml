@@ -18,7 +18,9 @@ spec:
       - name: http
         port: 8000
     env:
-      CDP_URL: http://neko:9222
+      # 用 Service ClusterIP 而非域名: Chromium DevTools 拒绝 Host 为域名的请求(DNS rebinding 防护),
+      # Host 为 IP 地址时放行; ClusterIP 固定不变
+      CDP_URL: http://10.43.242.112:9222
       UPLOAD_DIR: /data/uploads
       ARTIFACT_DIR: /data/artifacts
       # TODO: 改为实际 MinIO 地址(非密); 密钥走 OpenBao 注入
