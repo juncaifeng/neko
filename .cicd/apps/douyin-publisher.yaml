@@ -30,7 +30,7 @@ spec:
       PUBLISH_DRY_RUN: "true"
     # OpenBao 注入 MINIO_ACCESS_KEY / MINIO_SECRET_KEY(运行时 initContainer 写 /secrets/env)
     openBaoPath: cicd/data/douyin-publisher/minio
-    openBaoEntrypoint: node dist/index.js
+    openBaoEntrypoint: /app/docker-entrypoint.sh
     persistence:
       enabled: true
       size: 20Gi
