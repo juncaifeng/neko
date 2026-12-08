@@ -12,6 +12,8 @@ export class NeedsManualError extends Error {}
  * regularly. Calibrate them against the live page when a publish run fails;
  * every failure leaves a screenshot in the artifact dir / MinIO.
  */
+export const DOUYIN_UPLOAD_URL = "https://creator.douyin.com/creator-micro/content/upload";
+
 const S = {
   uploadUrl: "https://creator.douyin.com/creator-micro/content/upload",
   fileInput: 'input[type="file"]',

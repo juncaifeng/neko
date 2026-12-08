@@ -7,7 +7,7 @@ function bool(v: string | undefined, fallback = false): boolean {
 
 export const config = {
   port: Number(process.env.PORT ?? 8000),
-  cdpUrl: process.env.CDP_URL ?? "http://localhost:9222",
+  browserProfileDir: process.env.BROWSER_PROFILE_DIR ?? "/data/chromium-profile",
   uploadDir: process.env.UPLOAD_DIR ?? "./uploads",
   artifactDir: process.env.ARTIFACT_DIR ?? "./artifacts",
   minio: {

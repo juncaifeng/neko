@@ -1,7 +1,8 @@
 import path from "node:path";
 import { config } from "./config.js";
 import { withPage } from "./browser.js";
-import { checkLogin, NeedsManualError, publishToDouyin } from "./douyin.js";
+import { checkLogin, NeedsManualError, publishToDouyin, DOUYIN_UPLOAD_URL } from "./douyin.js";
+import { startLoginSession, getLoginPage, closeLoginSession } from "./browser.js";
 import { downloadObject, listObjects, putArtifact, type MinioObject } from "./minio.js";
 import { resolveFile } from "./files.js";
 import { createTask, getTask, listTasks, updateTask } from "./tasks.js";
@@ -61,8 +62,24 @@ async function resolveSourcePath(input: PublishInput): Promise<string> {
 }
 
 export async function probeLogin(): Promise<boolean> {
+  // 登录会话进行中时复用同一页面(同一 profile 不能被两个浏览器实例占用)
+  const active = getLoginPage();
+  if (active) return checkLogin(active);
   return withPage((page) => checkLogin(page));
 }
+
+/** 打开抖音登录页并保持浏览器会话, 供用户扫码(GET /login/screenshot) */
+export async function beginLogin(): Promise<void> {
+  await startLoginSession(DOUYIN_UPLOAD_URL);
+}
+
+export async function loginScreenshot(): Promise<Buffer | null> {
+  const page = getLoginPage();
+  if (!page) return null;
+  return page.screenshot({ type: "png" });
+}
+
+export { closeLoginSession };
 
 export { getTask, listTasks, listObjects };
 export type { MinioObject };

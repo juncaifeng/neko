@@ -2,7 +2,7 @@ import { Router } from "express";
 import multer from "multer";
 import { z } from "zod";
 import { config } from "./config.js";
-import { getTask, listObjects, listTasks, probeLogin, submitPublish } from "./service.js";
+import { beginLogin, closeLoginSession, getTask, listObjects, listTasks, loginScreenshot, probeLogin, submitPublish } from "./service.js";
 import { registerFile, uploadedFileName } from "./files.js";
 
 const upload = multer({
@@ -78,6 +78,38 @@ router.get("/api/v1/files/minio", async (req, res, next) => {
 router.get("/api/v1/login/status", async (_req, res, next) => {
   try {
     res.json({ loggedIn: await probeLogin() });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// 扫码登录: start 打开登录页 -> screenshot 获取二维码(手机抖音扫码) -> status 确认 -> close 释放 profile
+router.post("/api/v1/login/start", async (_req, res, next) => {
+  try {
+    await beginLogin();
+    res.json({ started: true, screenshot: "/api/v1/login/screenshot" });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get("/api/v1/login/screenshot", async (_req, res, next) => {
+  try {
+    const png = await loginScreenshot();
+    if (!png) {
+      res.status(404).json({ error: "no active login session; POST /api/v1/login/start first" });
+      return;
+    }
+    res.type("png").send(png);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/api/v1/login/close", async (_req, res, next) => {
+  try {
+    await closeLoginSession();
+    res.json({ closed: true });
   } catch (err) {
     next(err);
   }

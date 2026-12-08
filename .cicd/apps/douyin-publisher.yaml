@@ -10,7 +10,7 @@ spec:
     branch: main
     dockerfile: publisher/Dockerfile
     dockerTarget: production
-  image: registry.cn-shanghai.aliyuncs.com/big_star/douyin-publisher:0.1.1
+  image: registry.cn-shanghai.aliyuncs.com/big_star/douyin-publisher:0.1.2
   k8s:
     namespace: neko # 与 neko 同 namespace, 直接用 Service 名访问
     replicas: 1 # 任务/fileId 注册表在内存, 扩容前需引入 Redis/DB
@@ -18,9 +18,8 @@ spec:
       - name: http
         port: 8000
     env:
-      # 用 Service ClusterIP 而非域名: Chromium DevTools 拒绝 Host 为域名的请求(DNS rebinding 防护),
-      # Host 为 IP 地址时放行; ClusterIP 固定不变
-      CDP_URL: http://10.43.242.112:9222
+      # 独立 Playwright 浏览器(不使用 neko CDP), profile 存 /data PVC
+      BROWSER_PROFILE_DIR: /data/chromium-profile
       UPLOAD_DIR: /data/uploads
       ARTIFACT_DIR: /data/artifacts
       # TODO: 改为实际 MinIO 地址(非密); 密钥走 OpenBao 注入

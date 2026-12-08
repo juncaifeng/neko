@@ -43,5 +43,5 @@ app.use((err: unknown, _req: express.Request, res: express.Response, _next: expr
 
 await ensureDirs();
 app.listen(config.port, () => {
-  logger.info({ port: config.port, cdpUrl: config.cdpUrl, dryRun: config.dryRun }, "douyin-publisher listening");
+  logger.info({ port: config.port, profileDir: config.browserProfileDir, dryRun: config.dryRun }, "douyin-publisher listening");
 });
