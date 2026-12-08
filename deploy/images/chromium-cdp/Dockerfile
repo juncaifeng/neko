@@ -7,6 +7,6 @@
 # cluster; only the publisher Service should reach it.
 # ghcr.io 在 CI 网络下几乎不可达; neko 官方同步发布在 Docker Hub(m1k1o/neko:<app>),
 # 走 DaoCloud 的 docker hub 镜像加速(runner 已验证可快速拉取)
-FROM docker.m.daocloud.io/m1k1o/neko:chromium
+FROM docker.1ms.run/m1k1o/neko:chromium
 
 COPY deploy/images/chromium-cdp/supervisord.conf /etc/neko/supervisord/chromium.conf
