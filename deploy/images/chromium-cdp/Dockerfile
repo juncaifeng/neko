@@ -5,8 +5,10 @@
 #
 # SECURITY: port 9222 (CDP) has NO authentication. Never expose it outside the
 # cluster; only the publisher Service should reach it.
-# GitHub Actions 构建(见 .github/workflows/build-images.yml):
-# GitHub runner 拉取 ghcr 极快, 构建产物推送到 ghcr.io/juncaifeng/neko-chromium-cdp
-FROM ghcr.io/m1k1o/neko/chromium:latest
+# 基础镜像按环境切换:
+# - 公司 CI(默认): ACR 中的 neko-chromium(由 mirror workflow + registry-copy 中转)
+# - GitHub Actions: 传入 --build-arg BASE_IMAGE=ghcr.io/m1k1o/neko/chromium:latest
+ARG BASE_IMAGE=registry.cn-shanghai.aliyuncs.com/big_star/neko-chromium:latest
+FROM ${BASE_IMAGE}
 
 COPY deploy/images/chromium-cdp/supervisord.conf /etc/neko/supervisord/chromium.conf

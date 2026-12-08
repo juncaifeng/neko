@@ -46,6 +46,7 @@ jobs:
           context: .
           file: ${{ matrix.dockerfile }}
           target: ${{ matrix.target }}
+          build-args: BASE_IMAGE=ghcr.io/m1k1o/neko/chromium:latest
           push: true
           tags: |
             ghcr.io/juncaifeng/${{ matrix.name }}:latest
