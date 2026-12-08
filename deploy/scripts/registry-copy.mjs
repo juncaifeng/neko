@@ -29,7 +29,9 @@ async function srcToken() {
   const headers = SRC_BASIC ? { Authorization: `Basic ${basic(SRC_BASIC)}` } : {};
   const t = await fetch(`${realm}?scope=repository:${SRC_REPO}:pull&service=${service}`, { headers });
   const j = await t.json();
-  return j.token ?? j.access_token ?? "";
+  const tok = j.token ?? j.access_token ?? "";
+  try { log("src token payload: " + JSON.stringify(JSON.parse(Buffer.from(tok.split(".")[1], "base64url").toString())).slice(0, 300)); } catch {}
+  return tok;
 }
 const src = await srcToken();
 log("src token " + (src ? "ok" : "(anonymous)"));
@@ -38,7 +40,7 @@ const dstAuth = { Authorization: `Bearer ${DST_TOKEN}` };
 
 async function getManifest(ref) {
   const r = await fetch(`https://${SRC_HOST}/v2/${SRC_REPO}/manifests/${ref}`, { headers: { ...srcAuth, Accept: ACCEPT } });
-  if (!r.ok) throw new Error("src manifest " + ref + " -> " + r.status);
+  if (!r.ok) throw new Error("src manifest " + ref + " -> " + r.status + " " + (await r.text()).slice(0, 400));
   return { body: await r.json(), contentType: r.headers.get("content-type") };
 }
 const top = await getManifest(SRC_TAG);
