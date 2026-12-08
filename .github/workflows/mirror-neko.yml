@@ -1,32 +1,33 @@
 name: mirror-neko-image
-# 镜像中转: ghcr -> OCI layout tar -> GitHub Release。
-# 之后在本机/内网下载并用 registry-copy 脚本推送到 ACR(见 deploy/README.md)。
+# 镜像中转: ghcr -> ACR, 全程在 GitHub Actions 完成。
+# 关键点: ACR 的 auth 域名(dockerauth.cn-hangzhou)在 GitHub 网络被重置,
+# 因此使用本机预取的 ACR access token(--dest-registry-token), 无需访问 auth 域名。
 on:
   workflow_dispatch:
     inputs:
       image:
         description: 'source image (ghcr)'
-        default: 'ghcr.io/m1k1o/neko/chromium:latest'
-      release_tag:
-        description: 'release tag used to store the OCI tarball'
-        default: 'mirror'
+        default: 'ghcr.io/juncaifeng/neko-chromium-cdp:latest'
+      target:
+        description: 'target image (ACR)'
+        default: 'registry.cn-shanghai.aliyuncs.com/big_star/neko-chromium-cdp:latest'
 jobs:
   mirror:
     runs-on: ubuntu-latest
     permissions:
-      contents: write # create/upload release assets
+      contents: read
+      packages: read # pull private ghcr packages with GITHUB_TOKEN
     steps:
-      - name: Export image as OCI layout and upload to Release
+      - name: skopeo copy ghcr to ACR
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SRC: ${{ inputs.image }}
-          REL: ${{ inputs.release_tag }}
+          DST: ${{ inputs.target }}
+          SRC_CREDS: ${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}
+          DST_TOKEN: ${{ secrets.ACR_TOKEN }}
         run: |
           set -euo pipefail
           sudo apt-get update -qq && sudo apt-get install -y -qq skopeo
-          rm -rf /tmp/neko-oci
-          skopeo copy --retry-times 3 "docker://${SRC}" "oci:/tmp/neko-oci:latest"
-          tar -czf /tmp/neko-oci.tar.gz -C /tmp neko-oci
-          ls -lh /tmp/neko-oci.tar.gz
-          gh release create "$REL" --title "image mirror" --notes "OCI layout tarball" --repo juncaifeng/neko || true
-          gh release upload "$REL" /tmp/neko-oci.tar.gz --clobber --repo juncaifeng/neko
+          skopeo copy --retry-times 5 \
+            --src-creds "${SRC_CREDS}" \
+            --dest-registry-token "${DST_TOKEN}" \
+            "docker://${SRC}" "docker://${DST}"
