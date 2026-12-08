@@ -1,0 +1,50 @@
+apiVersion: cicd/v1
+kind: App
+metadata:
+  name: neko
+spec:
+  target: k8s
+  source:
+    # TODO: 改为本仓在公司 GitLab 的实际项目路径(代码需先推送过去, apply 会校验远端一致)
+    repo: http://192.168.90.95/devops-cicd/neko.git
+    branch: main
+    dockerfile: deploy/images/chromium-cdp/Dockerfile
+    # 构建 context 为仓库根目录
+  image: registry.cn-shanghai.aliyuncs.com/big_star/neko-chromium-cdp:0.1.0
+  k8s:
+    namespace: neko
+    replicas: 1 # render-values 确认模板渲染为 Recreate, RWO PVC 安全
+    ports:
+      - name: http
+        port: 8080
+      # CDP 仅供集群内 douyin-publisher 使用, 绝不暴露 NodePort/公网
+      - name: cdp
+        port: 9222
+    env:
+      NEKO_DESKTOP_SCREEN: 1920x1080@30
+      # 单 UDP 端口承载 WebRTC; UDP Service 不在 cicd 模板能力内,
+      # 由 deploy/k8s/neko-webrtc-udp.yaml 补充(一次性 kubectl apply)
+      NEKO_WEBRTC_UDPMUX: "52000"
+      NEKO_WEBRTC_ICELITE: "1"
+      # TODO: 填 UDP Service 的外部可达地址(LB IP 或节点 IP)
+      NEKO_WEBRTC_NAT1TO1: CHANGE_ME
+      # 登录密码属敏感配置: 通过 OpenBao 注入(路径与平台确认后在此启用 openBaoPath),
+      # 对应 key: NEKO_MEMBER_MULTIUSER_USER_PASSWORD / NEKO_MEMBER_MULTIUSER_ADMIN_PASSWORD
+      # 未配置前 neko 无访问密码, 请勿对公网开放
+    persistence:
+      enabled: true
+      size: 10Gi
+      storageClass: local-path # k3s 默认; 如集群不同请修改
+      mounts:
+        - path: /home/neko/chromium-profile # 与 CDP 镜像的 --user-data-dir 一致
+          subPath: chromium-profile
+    resources:
+      cpu: "1"
+      memory: 2Gi
+    probes:
+      readiness:
+        httpPath: /
+        port: http
+      liveness:
+        httpPath: /
+        port: http

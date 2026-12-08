@@ -1,0 +1,49 @@
+apiVersion: cicd/v1
+kind: App
+metadata:
+  name: douyin-publisher
+spec:
+  target: k8s
+  source:
+    # TODO: 与 neko.yaml 同仓, 改为实际项目路径
+    repo: http://192.168.90.95/devops-cicd/neko.git
+    branch: main
+    dockerfile: publisher/Dockerfile
+    dockerTarget: production
+  image: registry.cn-shanghai.aliyuncs.com/big_star/douyin-publisher:0.1.0
+  k8s:
+    namespace: neko # 与 neko 同 namespace, 直接用 Service 名访问
+    replicas: 1 # 任务/fileId 注册表在内存, 扩容前需引入 Redis/DB
+    ports:
+      - name: http
+        port: 8000
+    env:
+      CDP_URL: http://neko:9222
+      UPLOAD_DIR: /data/uploads
+      ARTIFACT_DIR: /data/artifacts
+      # TODO: 改为实际 MinIO 地址(非密); 密钥走 OpenBao 注入
+      MINIO_ENDPOINT: minio.minio.svc
+      MINIO_PORT: "9000"
+      MINIO_USE_SSL: "false"
+      MINIO_ARTIFACT_BUCKET: douyin-artifacts
+      # 先 dry-run 校准 src/douyin.ts 选择器, 联调通过后改 false
+      PUBLISH_DRY_RUN: "true"
+      # OpenBao 注入(路径确认后启用 openBaoPath):
+      #   MINIO_ACCESS_KEY / MINIO_SECRET_KEY
+    persistence:
+      enabled: true
+      size: 20Gi
+      storageClass: local-path # k3s 默认; 如集群不同请修改
+      mounts:
+        - path: /data # 上传临时文件与截图; 发布产物最终归档 MinIO
+          subPath: publisher-data
+    resources:
+      cpu: 500m
+      memory: 512Mi
+    probes:
+      readiness:
+        httpPath: /healthz
+        port: http
+      liveness:
+        httpPath: /healthz
+        port: http

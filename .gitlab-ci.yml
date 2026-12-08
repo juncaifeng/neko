@@ -1,0 +1,5 @@
+# 应用开发只维护 cicdctl manifest;构建/部署模板由平台集中维护。
+include:
+  - project: devops-cicd/k8s-app-templates
+    file: /templates/container-k8s.yml
+    ref: v1.0.0
