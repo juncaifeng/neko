@@ -1,7 +1,6 @@
 name: mirror-neko-image
-# 镜像中转: ghcr -> ACR, 全程在 GitHub Actions 完成。
-# 关键点: ACR 的 auth 域名(dockerauth.cn-hangzhou)在 GitHub 网络被重置,
-# 因此使用本机预取的 ACR access token(--dest-registry-token), 无需访问 auth 域名。
+# 镜像中转: ghcr -> ACR, 全程在 GitHub Actions 完成(不依赖 skopeo)。
+# ACR auth 域名在 GitHub 被重置, 故目标认证使用本机预取的 ACR_TOKEN(Bearer)。
 on:
   workflow_dispatch:
     inputs:
@@ -16,18 +15,13 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: read # pull private ghcr packages with GITHUB_TOKEN
+      packages: read
     steps:
-      - name: skopeo copy ghcr to ACR
+      - uses: actions/checkout@v4
+      - name: registry copy ghcr to ACR
         env:
-          SRC: ${{ inputs.image }}
-          DST: ${{ inputs.target }}
-          SRC_CREDS: ${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}
+          SRC_IMAGE: ${{ inputs.image }}
+          DST_IMAGE: ${{ inputs.target }}
+          SRC_BASIC: ${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}
           DST_TOKEN: ${{ secrets.ACR_TOKEN }}
-        run: |
-          set -euo pipefail
-          sudo apt-get update -qq && sudo apt-get install -y -qq skopeo
-          skopeo copy --retry-times 5 \
-            --src-creds "${SRC_CREDS}" \
-            --dest-registry-token "${DST_TOKEN}" \
-            "docker://${SRC}" "docker://${DST}"
+        run: node deploy/scripts/registry-copy.mjs
