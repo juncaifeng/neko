@@ -26,8 +26,8 @@ spec:
       # 由 deploy/k8s/neko-webrtc-udp.yaml 补充(一次性 kubectl apply)
       NEKO_WEBRTC_UDPMUX: "52000"
       NEKO_WEBRTC_ICELITE: "1"
-      # TODO: 填 UDP Service 的外部可达地址(LB IP 或节点 IP)
-      NEKO_WEBRTC_NAT1TO1: CHANGE_ME
+      # UDP NodePort 32000 所在节点地址(deploy/k8s/neko-webrtc-udp.yaml)
+      NEKO_WEBRTC_NAT1TO1: 192.168.90.74
       # 登录密码属敏感配置: 通过 OpenBao 注入(路径与平台确认后在此启用 openBaoPath),
       # 对应 key: NEKO_MEMBER_MULTIUSER_USER_PASSWORD / NEKO_MEMBER_MULTIUSER_ADMIN_PASSWORD
       # 未配置前 neko 无访问密码, 请勿对公网开放

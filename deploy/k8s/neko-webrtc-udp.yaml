@@ -1,18 +1,21 @@
 # 补充资源: cicd 集中模板暂不支持 UDP Service, neko 的 WebRTC 媒体端口由此补充。
 # 一次性部署: kubectl apply -f deploy/k8s/neko-webrtc-udp.yaml
-# 注意: selector 必须与 cicd 模板渲染出的 neko Pod labels 一致,
-#       首次部署后用 kubectl -n neko get pods --show-labels 核对并调整。
+# selector 已与 k8s-app-templates v1.0.0 对齐(app.kubernetes.io/name)。
+# 与 chart 的 Service 不冲突: 那是 http/cdp 的 ClusterIP, 这是独立的 UDP NodePort。
 apiVersion: v1
 kind: Service
 metadata:
   name: neko-webrtc
   namespace: neko
+  labels:
+    app.kubernetes.io/name: neko
 spec:
-  type: LoadBalancer # 无 UDP LB 时改 NodePort, 并把 NAT1TO1 指向节点 IP
+  type: NodePort
   selector:
-    app: neko # TODO: 以实际 Pod label 为准(可能为 app.kubernetes.io/name: neko 等)
+    app.kubernetes.io/name: neko
   ports:
     - name: webrtc
       port: 52000
       targetPort: 52000
       protocol: UDP
+      nodePort: 32000 # 客户端经 udp://192.168.90.74:32000 接入, NAT1TO1 指向节点 IP
