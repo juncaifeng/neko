@@ -1,0 +1,28 @@
+name: mirror-neko-image
+# 备用方案: 当公司 CI 无法访问 ghcr.io 时, 用 GitHub Actions 中转镜像到阿里云 ACR。
+# 手动触发: Actions -> mirror-neko-image -> Run workflow
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: 'source image (ghcr)'
+        default: 'ghcr.io/m1k1o/neko/chromium:latest'
+      target:
+        description: 'target image (ACR)'
+        default: 'registry.cn-shanghai.aliyuncs.com/big_star/neko-chromium:latest'
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull from GHCR and push to ACR
+        env:
+          ACR_USERNAME: ${{ secrets.ACR_USERNAME }}
+          ACR_PASSWORD: ${{ secrets.ACR_PASSWORD }}
+          SRC: ${{ inputs.image }}
+          DST: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          docker login registry.cn-shanghai.aliyuncs.com -u "$ACR_USERNAME" -p "$ACR_PASSWORD"
+          docker pull "$SRC"
+          docker tag "$SRC" "$DST"
+          docker push "$DST"
