@@ -22,14 +22,15 @@ spec:
       UPLOAD_DIR: /data/uploads
       ARTIFACT_DIR: /data/artifacts
       # TODO: 改为实际 MinIO 地址(非密); 密钥走 OpenBao 注入
-      MINIO_ENDPOINT: minio.minio.svc
+      MINIO_ENDPOINT: 192.168.90.46
       MINIO_PORT: "9000"
       MINIO_USE_SSL: "false"
       MINIO_ARTIFACT_BUCKET: douyin-artifacts
       # 先 dry-run 校准 src/douyin.ts 选择器, 联调通过后改 false
       PUBLISH_DRY_RUN: "true"
-      # OpenBao 注入(路径确认后启用 openBaoPath):
-      #   MINIO_ACCESS_KEY / MINIO_SECRET_KEY
+    # OpenBao 注入 MINIO_ACCESS_KEY / MINIO_SECRET_KEY(运行时 initContainer 写 /secrets/env)
+    openBaoPath: cicd/data/douyin-publisher/minio
+    openBaoEntrypoint: node dist/index.js
     persistence:
       enabled: true
       size: 20Gi
