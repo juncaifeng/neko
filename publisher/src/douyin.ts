@@ -85,10 +85,10 @@ export async function publishToDouyin(page: Page, params: DouyinParams, onStep: 
 
 /** Lightweight login probe used by GET /login/status and the MCP tool. */
 export async function checkLogin(page: Page): Promise<boolean> {
-  page.setDefaultTimeout(15_000);
+  page.setDefaultTimeout(60_000); // 冷启动浏览器 + 首次加载抖音需要更长时间
   await page.goto(S.uploadUrl, { waitUntil: "domcontentloaded" });
   try {
-    await page.locator(S.fileInput).first().waitFor({ state: "attached", timeout: 10_000 });
+    await page.locator(S.fileInput).first().waitFor({ state: "attached", timeout: 30_000 });
     return true;
   } catch {
     return false;
