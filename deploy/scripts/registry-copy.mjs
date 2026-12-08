@@ -6,9 +6,13 @@
 //      DST_TOKEN=acr access token (required)
 import { writeFileSync } from "node:fs";
 
-const [SRC_HOST, srcRest] = process.env.SRC_IMAGE.split("/");
+const srcParts = process.env.SRC_IMAGE.split("/");
+const SRC_HOST = srcParts[0];
+const srcRest = srcParts.slice(1).join("/");
 const [SRC_REPO, SRC_TAG] = [srcRest.split(":")[0], srcRest.split(":")[1] ?? "latest"];
-const [DST_HOST, dstRest] = process.env.DST_IMAGE.split("/");
+const dstParts = process.env.DST_IMAGE.split("/");
+const DST_HOST = dstParts[0];
+const dstRest = dstParts.slice(1).join("/");
 const [DST_REPO, DST_TAG] = [dstRest.split(":")[0], dstRest.split(":")[1] ?? "latest"];
 const SRC_BASIC = process.env.SRC_BASIC ?? "";
 const DST_TOKEN = process.env.DST_TOKEN ?? "";
