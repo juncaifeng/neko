@@ -23,7 +23,8 @@ spec:
       NEKO_DESKTOP_SCREEN: 1920x1080@30
       # 单 UDP 端口承载 WebRTC; UDP Service 不在 cicd 模板能力内,
       # 由 deploy/k8s/neko-webrtc-udp.yaml 补充(一次性 kubectl apply)
-      NEKO_WEBRTC_UDPMUX: "52000"
+      # UDPMUX 端口必须与 NodePort 一致(32000): 客户端按 ICE candidate 直连节点该端口
+      NEKO_WEBRTC_UDPMUX: "32000"
       NEKO_WEBRTC_ICELITE: "1"
       # UDP NodePort 32000 所在节点地址(deploy/k8s/neko-webrtc-udp.yaml)
       NEKO_WEBRTC_NAT1TO1: 192.168.90.74

@@ -15,7 +15,7 @@ spec:
     app.kubernetes.io/name: neko
   ports:
     - name: webrtc
-      port: 52000
-      targetPort: 52000
+      port: 32000
+      targetPort: 32000 # 与 NEKO_WEBRTC_UDPMUX 一致
       protocol: UDP
       nodePort: 32000 # 客户端经 udp://192.168.90.74:32000 接入, NAT1TO1 指向节点 IP
