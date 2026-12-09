@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useStore } from 'zustand'
 import { useShallow } from 'zustand/react/shallow'
 import { selectControlling, selectIsAdmin } from '@m1k1o/neko'
@@ -49,6 +49,33 @@ export function Stage({ hideControls, extraControls }: { hideControls: boolean; 
   )
   const emotes = useStore(app, (s) => s.emotes)
   const player = useRef<HTMLDivElement>(null)
+
+  // 分辨率随容器大小自适应(消除黑边): 容器尺寸变化时通知服务端调整桌面分辨率。
+  // 服务端 screenConfigurationChange 无需管理员权限, 任何登录用户均可调用。
+  const { rate } = useStore(client.store, (s) => s.screen.size)
+  useEffect(() => {
+    if (!player.current) return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let lastW = 0
+    let lastH = 0
+    const observer = new ResizeObserver((entries) => {
+      const el = entries[0].target as HTMLElement
+      const w = Math.round(el.clientWidth)
+      const h = Math.round(el.clientHeight)
+      if (!w || !h || (w === lastW && h === lastH)) return
+      lastW = w
+      lastH = h
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        client.setScreenSize(w, h, rate ?? 30)
+      }, 800)
+    })
+    observer.observe(player.current)
+    return () => {
+      observer.disconnect()
+      clearTimeout(timer)
+    }
+  }, [client, rate])
   const { fullscreen, request: requestFullscreen } = useFullscreen(player)
   const syncClipboard = useClipboardSync()
   const pip = usePip()

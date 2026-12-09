@@ -10,7 +10,7 @@ spec:
     branch: main
     dockerfile: deploy/images/chromium-cdp/Dockerfile
     # 构建 context 为仓库根目录
-  image: registry.cn-shanghai.aliyuncs.com/big_star/neko-chromium-cdp:0.1.2
+  image: registry.cn-shanghai.aliyuncs.com/big_star/neko-chromium-cdp:0.1.3
   k8s:
     namespace: neko
     replicas: 1 # render-values 确认模板渲染为 Recreate, RWO PVC 安全
@@ -24,6 +24,8 @@ spec:
       NEKO_DESKTOP_SCREEN: 1280x720@30
       NEKO_CAPTURE_VIDEO_CODEC: h264
       NEKO_CAPTURE_BROADCAST_VIDEO_BITRATE: "2048"
+      # 使用自定义客户端(分辨率随窗口自适应)
+      NEKO_SERVER_STATIC: /opt/neko-client
       # 单 UDP 端口承载 WebRTC; UDP Service 不在 cicd 模板能力内,
       # 由 deploy/k8s/neko-webrtc-udp.yaml 补充(一次性 kubectl apply)
       # UDPMUX 端口必须与 NodePort 一致(32000): 客户端按 ICE candidate 直连节点该端口

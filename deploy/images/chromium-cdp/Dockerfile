@@ -9,6 +9,14 @@
 # - 公司 CI(默认): ACR 中的 neko-chromium(由 mirror workflow + registry-copy 中转)
 # - GitHub Actions: 传入 --build-arg BASE_IMAGE=ghcr.io/m1k1o/neko/chromium:latest
 ARG BASE_IMAGE=registry.cn-shanghai.aliyuncs.com/big_star/neko-chromium:latest
+# 构建自定义客户端(分辨率自适应等修改), 通过 NEKO_SERVER_STATIC 替换默认前端
+FROM node:22-slim AS client-build
+WORKDIR /src
+COPY client/package.json client/package-lock.json* ./
+RUN npm install
+COPY client .
+RUN npm --prefix core install && npm --prefix core run build && npm run build
+
 FROM ${BASE_IMAGE}
 
 # socat: expose localhost-only CDP to the pod network (publisher connects to :9222)
@@ -20,3 +28,6 @@ COPY deploy/images/chromium-cdp/supervisord.conf /etc/neko/supervisord/chromium.
 # 显式补入, 保证容器重建后浏览器可启动
 COPY runtime/chromium-unlock /usr/bin/chromium-unlock
 RUN chmod +x /usr/bin/chromium-unlock
+
+# 自定义客户端(分辨率自适应)
+COPY --from=client-build /src/dist /opt/neko-client
