@@ -4,7 +4,7 @@
 FROM node:22-slim AS build
 WORKDIR /app
 COPY publisher/package.json publisher/package-lock.json* ./
-RUN npm install
+RUN npm config set registry https://registry.npmmirror.com && npm install
 COPY publisher/tsconfig.json ./
 COPY publisher/src ./src
 RUN npm run build && npm prune --omit=dev

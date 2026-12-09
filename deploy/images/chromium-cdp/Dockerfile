@@ -13,7 +13,7 @@ ARG BASE_IMAGE=registry.cn-shanghai.aliyuncs.com/big_star/neko-chromium:latest
 FROM node:22-slim AS client-build
 WORKDIR /src
 COPY client/package.json client/package-lock.json* ./
-RUN npm install
+RUN npm config set registry https://registry.npmmirror.com && npm install
 COPY client .
 RUN npm --prefix core install && npm --prefix core run build && npm run build
 
