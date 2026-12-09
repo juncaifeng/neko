@@ -17,9 +17,8 @@ spec:
     ports:
       - name: http
         port: 8080
-      # CDP 仅供集群内 douyin-publisher 使用, 绝不暴露 NodePort/公网
-      - name: cdp
-        port: 9222
+      # CDP 已废弃(publisher 改独立浏览器), 不再暴露; http 开放 NodePort 便于内网直接访问
+      nodePort: 30080
     env:
       NEKO_DESKTOP_SCREEN: 1920x1080@30
       # 单 UDP 端口承载 WebRTC; UDP Service 不在 cicd 模板能力内,
