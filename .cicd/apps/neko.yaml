@@ -20,7 +20,10 @@ spec:
         # CDP 已废弃(publisher 改独立浏览器), 不再暴露; http 开放 NodePort 便于内网直接访问
         nodePort: 30090
     env:
-      NEKO_DESKTOP_SCREEN: 1920x1080@30
+      # 体验优化: 720p + h264(浏览器硬解友好) + 2Mbps, 编码压力与码率需求大幅下降
+      NEKO_DESKTOP_SCREEN: 1280x720@30
+      NEKO_CAPTURE_VIDEO_CODEC: h264
+      NEKO_CAPTURE_BROADCAST_VIDEO_BITRATE: "2048"
       # 单 UDP 端口承载 WebRTC; UDP Service 不在 cicd 模板能力内,
       # 由 deploy/k8s/neko-webrtc-udp.yaml 补充(一次性 kubectl apply)
       # UDPMUX 端口必须与 NodePort 一致(32000): 客户端按 ICE candidate 直连节点该端口
@@ -39,7 +42,7 @@ spec:
         - path: /home/neko/chromium-profile # 与 CDP 镜像的 --user-data-dir 一致
           subPath: chromium-profile
     resources:
-      cpu: "1"
+      cpu: "2" # 软件编码吃 CPU, 1 核容易瓶颈
       memory: 2Gi
     probes:
       readiness:
